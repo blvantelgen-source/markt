@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Market Compass</title>
+<meta name="theme-color" content="#1f4dd8">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Compass">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%231f4dd8'/%3E%3Ctext x='90' y='128' font-size='110' text-anchor='middle'%3E%F0%9F%A7%AD%3C/text%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A7%AD%3C/text%3E%3C/svg%3E">
+<link rel="manifest" href="data:application/json,%7B%22name%22%3A%22Market%20Compass%22%2C%22short_name%22%3A%22Compass%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23f6f7f9%22%2C%22theme_color%22%3A%22%231f4dd8%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22data%3Aimage%2Fsvg%2Bxml%2C%253Csvg%2520xmlns%253D%2527http%253A%2F%2Fwww.w3.org%2F2000%2Fsvg%2527%2520viewBox%253D%25270%25200%2520180%2520180%2527%253E%253Crect%2520width%253D%2527180%2527%2520height%253D%2527180%2527%2520rx%253D%252740%2527%2520fill%253D%2527%25231f4dd8%2527%2F%253E%253Ctext%2520x%253D%252790%2527%2520y%253D%2527128%2527%2520font-size%253D%2527110%2527%2520text-anchor%253D%2527middle%2527%253E%25F0%259F%25A7%25AD%253C%2Ftext%253E%253C%2Fsvg%253E%22%2C%22sizes%22%3A%22180x180%22%2C%22type%22%3A%22image%2Fsvg%2Bxml%22%7D%5D%7D">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.0/dist/chart.umd.js" integrity="sha384-iU8HYtnGQ8Cy4zl7gbNMOhsDTTKX02BTXptVP/vqAWIaTfM7isw76iyZCsjL2eVi" crossorigin="anonymous"></script>
+<style>
+:root{ color-scheme:light;
+ --bg:#f6f7f9;--card:#fff;--ink:#11161d;--muted:#5b6675;--line:#e6e9ee;
+ --green:#0f9d58;--greenbg:#e6f6ec;--amber:#d98a00;--amberbg:#fbf1dd;--red:#d23b3b;--redbg:#fbe7e7;
+ --accent:#1f4dd8;--accentbg:#eaf0ff;}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;padding-bottom:74px}
+.wrap{max-width:760px;margin:0 auto;padding:14px 14px 0}
+.appbar{position:sticky;top:0;z-index:20;background:linear-gradient(180deg,#fff,#fff 70%,rgba(255,255,255,.85));backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+.appbar .row{max-width:760px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:11px 14px}
+.brand{display:flex;align-items:center;gap:9px;font-weight:800;font-size:17px;letter-spacing:-.2px}
+.brand .logo{font-size:20px}
+.status{font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px}
+.st-open{background:var(--greenbg);color:var(--green)} .st-closed{background:#eef1f5;color:var(--muted)}
+.iconbtn{border:1px solid var(--line);background:#fff;border-radius:10px;padding:7px 10px;font-size:14px;cursor:pointer;font-weight:600}
+.iconbtn:active{transform:translateY(1px)}
+h2.sec{font-size:13px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);margin:18px 2px 8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:15px;margin-bottom:12px}
+.hero{background:linear-gradient(135deg,#1f4dd8,#3b6ef5);color:#fff;border:none}
+.hero h1{font-size:18px;margin:0 0 4px}
+.hero .when{font-size:12px;opacity:.9}
+.hero .brief{font-size:14.5px;margin-top:9px;line-height:1.5}
+.todo{background:#fff;border:none;border-radius:13px;padding:13px;margin-top:12px;color:var(--ink)}
+.todo .lbl{font-size:11px;font-weight:800;letter-spacing:.5px;color:var(--accent);text-transform:uppercase}
+.todo p{margin:5px 0 0;font-size:14px}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:10px 11px;text-align:center}
+.kpi .lbl{font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.3px}
+.kpi .val{font-size:16px;font-weight:800;margin-top:2px}
+.kpi .chg{font-size:12px;font-weight:700}
+.up{color:var(--green)} .down{color:var(--red)}
+.pickrow{display:flex;align-items:center;gap:10px;padding:11px 4px;border-bottom:1px solid var(--line);cursor:pointer}
+.pickrow:last-child{border-bottom:none}
+.tk{font-weight:800;font-size:15px}.nm{color:var(--muted);font-size:12px}
+.spacer{flex:1}
+.sig{font-size:10.5px;font-weight:800;letter-spacing:.4px;padding:4px 9px;border-radius:8px;text-transform:uppercase;white-space:nowrap}
+.sig-acc{background:var(--greenbg);color:var(--green)} .sig-hold{background:var(--amberbg);color:var(--amber)} .sig-avoid{background:var(--redbg);color:var(--red)}
+.trustpill{font-weight:800;font-size:14px;min-width:34px;text-align:center}
+.t-hi{color:var(--green)} .t-mid{color:var(--amber)} .t-lo{color:var(--red)}
+.flag{font-size:10px;font-weight:700;color:var(--red);background:var(--redbg);padding:1px 6px;border-radius:6px;margin-left:6px}
+.filters{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:10px}
+.chip{font-size:12px;font-weight:600;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:#fff;cursor:pointer}
+.chip.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.detail{display:none;padding:4px 4px 14px}
+.detail.open{display:block}
+.calc{background:#fafbfc;border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:8px}
+.calc table{width:100%;border-collapse:collapse;font-size:13px}
+.calc td{padding:5px 4px;border-bottom:1px solid var(--line)}
+.calc td.n{text-align:right;font-variant-numeric:tabular-nums}
+.calc tr.tot td{border-top:2px solid var(--ink);border-bottom:none;font-weight:800;padding-top:8px}
+.bar-track{height:7px;background:#eef1f5;border-radius:99px;overflow:hidden;margin-top:3px}
+.bar-fill{height:100%;border-radius:99px}
+.note{font-size:13px;color:#2b3340;margin-top:9px}
+.summary{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sbox{background:#fafbfc;border:1px solid var(--line);border-radius:12px;padding:11px}
+.sbox .lbl{font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.3px}
+.sbox .val{font-size:18px;font-weight:800;margin-top:2px}
+input[type=number]{font:inherit;border:1px solid var(--line);border-radius:10px;padding:9px 11px;width:130px}
+button.go{font:inherit;border:1px solid var(--accent);background:var(--accent);color:#fff;padding:9px 15px;border-radius:10px;cursor:pointer;font-weight:700}
+.holdrow{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;padding:9px 2px;border-bottom:1px solid var(--line);font-size:13px}
+.tip{display:flex;gap:10px;padding:11px;border:1px solid var(--line);border-radius:12px;margin-bottom:9px;background:#fff}
+.tip .ic{font-size:20px;line-height:1.2}
+.tip b{display:block;margin-bottom:2px}
+.gloss dt{font-weight:800;margin-top:9px}
+.gloss dd{margin:2px 0 0;color:#2b3340;font-size:13.5px}
+.warn{font-size:12.5px;color:#7a5b00;background:#fffdf5;border:1px solid #f0e6c8;border-radius:12px;padding:12px;line-height:1.55}
+.legend{font-size:11.5px;color:var(--muted);margin-top:8px}
+.formula{background:#0f1722;color:#e6edf6;border-radius:12px;padding:13px;font-size:13px;line-height:1.7;overflow-x:auto}
+.formula b{color:#8ab4ff}
+#note{font-size:12px;color:var(--muted);margin:6px 2px;min-height:14px}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;background:#fff;border-top:1px solid var(--line);display:flex;padding:6px 4px calc(6px + env(safe-area-inset-bottom));max-width:760px;margin:0 auto}
+nav.tabs button{flex:1;border:none;background:none;font:inherit;font-size:10.5px;font-weight:600;color:var(--muted);padding:6px 2px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px}
+nav.tabs button .i{font-size:19px}
+nav.tabs button.on{color:var(--accent)}
+section{display:none} section.on{display:block}
+canvas{max-width:100%}
+a{color:var(--accent)}
+</style>
+</head>
+<body>
+<div class="appbar"><div class="row">
+  <div class="brand"><span class="logo">🧭</span> Market Compass</div>
+  <div style="display:flex;align-items:center;gap:7px">
+    <span class="status" id="mktStatus">—</span>
+    <button class="iconbtn" id="shareBtn" title="Send to a friend">↗︎</button>
+    <button class="iconbtn" id="refreshBtn" title="Refresh">↻</button>
+  </div>
+</div></div>
+
+<div class="wrap">
+  <div id="note"></div>
+
+  <!-- TODAY -->
+  <section id="today" class="on">
+    <div class="card" style="border:2px solid var(--green);background:var(--greenbg)">
+      <div style="font-weight:800;font-size:16px">🐵 The simplest plan</div>
+      <div id="easyPlan"></div>
+    </div>
+    <div class="card hero">
+      <div class="when" id="briefWhen"></div>
+      <h1 id="briefTitle"></h1>
+      <div class="brief" id="briefText"></div>
+      <div class="todo">
+        <div class="lbl">👉 What to do today (beginner)</div>
+        <p id="todoText"></p>
+      </div>
+    </div>
+    <h2 class="sec">Market right now</h2>
+    <div class="kpis" id="kpis"></div>
+    <div class="card" id="mktOutlook" style="text-align:center;margin-top:10px"></div>
+    <h2 class="sec">What's moving the whole market</h2>
+    <div class="card" id="macroToday"></div>
+    <h2 class="sec">Headlines the model is watching</h2>
+    <div class="card" id="newsCard"></div>
+  </section>
+
+  <!-- PICKS -->
+  <section id="picks">
+    <h2 class="sec">What the model says · tap any stock</h2>
+    <div class="filters" id="filters"></div>
+    <div class="card" id="pickList"></div>
+    <div class="legend">Green = trustworthy enough to add to. Amber = fine to own, don't pile in. Red = too volatile or pricey right now — the model steers clear. Tap a row to see exactly why.</div>
+  </section>
+
+  <!-- WORLD -->
+  <section id="world">
+    <h2 class="sec">What's moving the whole market · live</h2>
+    <div id="worldEvents"></div>
+    <h2 class="sec">Scenario playbook · who tends to win &amp; lose</h2>
+    <div class="card"><div id="worldPlaybook"></div><div class="legend" id="playNote" style="margin-top:10px"></div></div>
+    <div class="legend" style="margin:0 2px 8px">These are macro forces that move whole sectors at once — often bigger than any single company's news. They're educational tendencies, not predictions.</div>
+  </section>
+
+  <!-- MATH -->
+  <section id="math">
+    <h2 class="sec">How the trust score is calculated</h2>
+    <div class="card">
+      <p style="margin-top:0">Every stock gets a <b>Trust Score from 0–100</b>. It's a weighted average of four things, each scored 0–100:</p>
+      <div class="formula">
+        Trust = <b>Financial&nbsp;Health</b>×0.30 + <b>Valuation</b>×0.25 + <b>Analyst&nbsp;Sentiment</b>×0.25 + <b>Moat&nbsp;&&nbsp;Governance</b>×0.20
+      </div>
+      <table class="calc" style="margin-top:10px">
+        <tr><td><b>Financial Health</b> · 30%</td><td>Is the company financially solid? Low debt, real profits, strong cash flow.</td></tr>
+        <tr><td><b>Valuation</b> · 25%</td><td>Is the price sensible vs earnings? Cheaper than the market scores higher; sky-high P/E scores lower.</td></tr>
+        <tr><td><b>Analyst Sentiment</b> · 25%</td><td>What Wall Street pros think — buy/hold ratings and price targets.</td></tr>
+        <tr><td><b>Moat & Governance</b> · 20%</td><td>Durable advantage (brand, network) and trustworthy management.</td></tr>
+      </table>
+      <p class="legend">Inputs come from live web-searched financial data and news. Scores are a transparent heuristic — a starting point for research, not a guarantee.</p>
+    </div>
+    <h2 class="sec">The full calculation, per stock · tap to expand</h2>
+    <div class="card" id="mathList"></div>
+  </section>
+
+  <!-- PORTFOLIO -->
+  <section id="portfolio">
+    <h2 class="sec">Paper portfolio <span style="color:var(--accent)">· pretend money, no real trades</span></h2>
+    <div class="card">
+      <div style="display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin-bottom:12px">
+        <span style="font-size:13px;color:var(--muted)">If I paper-invest</span>
+        <input type="number" id="bal" value="10000" min="100" step="100">
+        <button class="go" id="apply">Apply</button>
+      </div>
+      <div class="summary" id="psummary"></div>
+      <canvas id="perfChart" height="200" style="margin-top:12px"></canvas>
+      <div class="legend">Tracks a fixed $10k paper portfolio from inception, marked to market each refresh, vs the S&P 500 (both start at 100). Today is day one, so it starts flat.</div>
+    </div>
+    <h2 class="sec">Holdings the model bought</h2>
+    <div class="card" id="holdList"></div>
+  </section>
+
+  <!-- GROW -->
+  <section id="grow">
+    <h2 class="sec">What if I invest… · pick any stock</h2>
+    <div class="card">
+      <div style="display:flex;flex-wrap:wrap;gap:9px;align-items:center">
+        <select id="gSel" style="font:inherit;border:1px solid var(--line);border-radius:10px;padding:9px 11px;max-width:260px"></select>
+        <span style="font-size:13px;color:var(--muted)">amount</span>
+        <input type="number" id="gAmt" value="100" min="1" step="10" style="width:110px">
+      </div>
+      <div style="display:flex;gap:7px;margin-top:11px" id="gYears"></div>
+    </div>
+    <div class="card" id="gBack"></div>
+    <div class="card" id="gFwd"></div>
+    <h2 class="sec">Compare every stock · which grew money fastest</h2>
+    <div class="card" id="gCompare"></div>
+    <div class="card warn">⚠️ <b>The big honesty note.</b> These projections are just <b>compound-interest math</b> on a stock's <b>past</b> growth — they are <b>not predictions</b>. The past does not repeat on schedule, and the fastest past growers (like NVDA at ~67%/yr) are usually the most likely to crash or slow down hard. "Nice" isn't just the biggest number — pair growth with the <b>trust score</b>: high growth + high trust is interesting; high growth + low trust is a gamble.</div>
+  </section>
+
+  <!-- LEARN -->
+  <section id="learn">
+    <h2 class="sec">Beginner tips</h2>
+    <div id="tips"></div>
+    <h2 class="sec">Plain-English glossary</h2>
+    <div class="card"><dl class="gloss" id="gloss"></dl></div>
+    <h2 class="sec">Install &amp; share</h2>
+    <div class="card" style="font-size:13.5px">
+      <p style="margin-top:0"><b>📱 Put it on your phone:</b> open this file in your phone's browser, tap the <b>Share</b> icon, then <b>“Add to Home Screen.”</b> It then opens full-screen like an app.</p>
+      <p><b>👥 Send to a friend:</b> tap the ↗︎ button up top, or just forward them this single file — it works on its own with no setup.</p>
+      <p style="margin-bottom:0"><b>↻ Refresh:</b> inside the Claude app the ↻ button pulls fresh prices &amp; news. On a plain phone/desktop it shows the latest saved snapshot.</p>
+    </div>
+    <div class="card warn" style="margin-top:4px">
+      <b>Important.</b> This is an educational tool using pretend money — it places no real trades and is <b>not financial advice</b>. No tool can predict the market, and even trustworthy stocks fall. Only ever invest money you can afford to leave alone for years, and consider talking to a licensed financial advisor before risking real money.
+      <div style="margin-top:8px" id="sources"></div>
+    </div>
+  </section>
+</div>
+
+<nav class="tabs" id="tabs">
+  <button data-s="today" class="on"><span class="i">🏠</span>Today</button>
+  <button data-s="picks"><span class="i">📋</span>Picks</button>
+  <button data-s="world"><span class="i">🌍</span>World</button>
+  <button data-s="math"><span class="i">🧮</span>Trust math</button>
+  <button data-s="portfolio"><span class="i">💼</span>Portfolio</button>
+  <button data-s="grow"><span class="i">💰</span>Grow</button>
+  <button data-s="learn"><span class="i">🎓</span>Learn</button>
+</nav>
+
+<script>
+const DATA = {
+ asOf:"prices as of Thu Jun 4 2026 close",
+ weights:{health:.30,valuation:.25,sentiment:.25,moat:.20},
+ indices:[
+  {lbl:"Dow",val:"51,562",chg:"+1.73%",dir:"up"},
+  {lbl:"S&P 500",val:"7,584",chg:"+0.41%",dir:"up"},
+  {lbl:"Nasdaq",val:"26,831",chg:"-0.09%",dir:"down"}
+ ],
+ briefings:{
+  open:{when:"Market Open briefing · Fri Jun 5 2026",title:"Records up top, chips wobbling",
+   text:"The Dow is at an all-time high, but semiconductors are shaky after Broadcom's weak earnings sparked a chip selloff (Broadcom and Crowdstrike fell hard). Money is rotating into steadier non-tech names. Wall Street is waiting on the US May jobs report. Net: a choppy, headline-driven day.",
+   todo:"Days like this are exactly why the model leans on trustworthy names. If you're new: don't chase the falling chip stocks (NVDA is flagged today). Stick to the green ‘Accumulate’ list, start small, and think in years, not hours."},
+  close:{when:"Market Close briefing",title:"Updates after the close (~22:00 your time)",
+   text:"The end-of-day wrap-up will appear here after US markets close. It will summarise who won and lost on the day and what it means for the model's picks.",
+   todo:"Check back after 22:00 CET for the closing recap. Nothing to do right now."}
+ },
+ news:[
+  {t:"Dow closes at record 51,562 as money rotates out of chips into non-tech",src:"TheStreet",sent:"pos",url:"https://www.thestreet.com/stock-market-today/stock-market-today-june-4-2026-nasdaq-futures-slide-amid-iran-war-concerns"},
+  {t:"Broadcom plunges on earnings; chip sector drags as Crowdstrike also sells off",src:"TheStreet",sent:"neg",url:"https://www.thestreet.com/stock-market-today/stock-market-today-june-4-2026-nasdaq-futures-slide-amid-iran-war-concerns"},
+  {t:"Wall Street awaits May jobs report (≈85k expected vs 115k prior)",src:"TheStreet",sent:"neu",url:"https://www.thestreet.com/stock-market-today/stock-market-today-dow-jones-sp-500-nasdaq-updates-june-05-2026"},
+  {t:"Bank of America names Nvidia and Apple top picks for June",src:"CNBC",sent:"pos",url:"https://www.cnbc.com/2026/05/30/top-stocks-in-june-from-bank-of-america-nvda-aapl.html"},
+  {t:"S&P 500 up 27.7% over the past 12 months as bull run continues",src:"CNBC",sent:"pos",url:"https://www.cnbc.com/2026/06/01/stock-market-today-live-updates.html"}
+ ],
+ stocks:[{"ticker": "MSFT", "name": "Microsoft", "sector": "Tech", "price": 413, "sub": {"health": 96, "valuation": 62, "sentiment": 88, "moat": 95}, "flag": "", "note": "Fortress balance sheet, diversified, AI leader at fresh highs.", "trust": 85, "signal": "ACCUMULATE", "cagr": 12.22}, {"ticker": "GOOGL", "name": "Alphabet", "sector": "Tech", "price": 370.53, "sub": {"health": 93, "valuation": 70, "sentiment": 84, "moat": 90}, "flag": "", "note": "Cheapest megacap; search+cloud+AI. Regulatory overhang is the risk.", "trust": 84, "signal": "ACCUMULATE", "cagr": 27.43}, {"ticker": "AAPL", "name": "Apple", "sector": "Tech", "price": 311.52, "sub": {"health": 92, "valuation": 60, "sentiment": 85, "moat": 95}, "flag": "", "note": "Cash machine + ecosystem lock-in; a top June pick.", "trust": 83, "signal": "ACCUMULATE", "cagr": 18.25}, {"ticker": "V", "name": "Visa", "sector": "Financials", "price": 320.18, "sub": {"health": 90, "valuation": 65, "sentiment": 80, "moat": 95}, "flag": "", "note": "Toll-booth on global payments, ~50%+ margins, very steady.", "trust": 82, "signal": "ACCUMULATE", "cagr": 7.27}, {"ticker": "BRK.B", "name": "Berkshire Hathaway", "sector": "Diversified", "price": 476.43, "sub": {"health": 95, "valuation": 72, "sentiment": 78, "moat": 90}, "flag": "", "note": "Buffett's fortress: huge cash pile, broad holdings, low drama.", "trust": 84, "signal": "ACCUMULATE", "cagr": 10.96}, {"ticker": "MA", "name": "Mastercard", "sector": "Financials", "price": 481.76, "sub": {"health": 90, "valuation": 60, "sentiment": 84, "moat": 95}, "flag": "", "note": "Payments duopoly with Visa; pricing power and high margins.", "trust": 82, "signal": "ACCUMULATE", "cagr": 6.41}, {"ticker": "JPM", "name": "JPMorgan", "sector": "Financials", "price": 310.87, "sub": {"health": 85, "valuation": 72, "sentiment": 82, "moat": 85}, "flag": "", "note": "Best-in-class bank; Buy consensus, PT $343.77.", "trust": 81, "signal": "ACCUMULATE", "cagr": 15.69}, {"ticker": "JNJ", "name": "Johnson & Johnson", "sector": "Healthcare", "price": 229.5, "sub": {"health": 90, "valuation": 75, "sentiment": 72, "moat": 88}, "flag": "", "note": "Defensive, AAA-rated; reliable dividend. Litigation overhang.", "trust": 81, "signal": "ACCUMULATE", "cagr": 9.76}, {"ticker": "META", "name": "Meta Platforms", "sector": "Tech", "price": 627.57, "sub": {"health": 88, "valuation": 68, "sentiment": 78, "moat": 85}, "flag": "", "note": "Huge free cash flow at a fair multiple; AI capex is the swing factor.", "trust": 80, "signal": "ACCUMULATE", "cagr": 14.26}, {"ticker": "AMZN", "name": "Amazon", "sector": "Tech/Retail", "price": 253.61, "sub": {"health": 85, "valuation": 55, "sentiment": 84, "moat": 90}, "flag": "", "note": "Strong but trust just below the buy line — own, don't add.", "trust": 78, "signal": "HOLD", "cagr": 8.88}, {"ticker": "PG", "name": "Procter & Gamble", "sector": "Staples", "price": 140.87, "sub": {"health": 88, "valuation": 62, "sentiment": 72, "moat": 88}, "flag": "", "note": "Everyday-brands cash cow; slow, steady, defensive.", "trust": 78, "signal": "HOLD", "cagr": 3.88}, {"ticker": "KO", "name": "Coca-Cola", "sector": "Staples", "price": 77.27, "sub": {"health": 85, "valuation": 60, "sentiment": 74, "moat": 90}, "flag": "", "note": "Iconic brand, dependable dividend; low volatility.", "trust": 77, "signal": "HOLD", "cagr": 11.6}, {"ticker": "HD", "name": "Home Depot", "sector": "Retail", "price": 312.34, "sub": {"health": 84, "valuation": 63, "sentiment": 78, "moat": 85}, "flag": "", "note": "Home-improvement leader; tied to housing cycle.", "trust": 77, "signal": "HOLD", "cagr": 4.37}, {"ticker": "MCD", "name": "McDonald's", "sector": "Consumer", "price": 276.89, "sub": {"health": 82, "valuation": 58, "sentiment": 76, "moat": 88}, "flag": "", "note": "Franchise + real-estate machine; defensive cash flows.", "trust": 76, "signal": "HOLD", "cagr": 5.8}, {"ticker": "PEP", "name": "PepsiCo", "sector": "Staples", "price": 143.47, "sub": {"health": 85, "valuation": 64, "sentiment": 70, "moat": 88}, "flag": "", "note": "Snacks+drinks staple; steady, decent yield.", "trust": 77, "signal": "HOLD", "cagr": 6.85}, {"ticker": "CVX", "name": "Chevron", "sector": "Energy", "price": 188.35, "sub": {"health": 82, "valuation": 76, "sentiment": 74, "moat": 76}, "flag": "", "note": "Strong cash flow & dividend; earnings swing with oil.", "trust": 77, "signal": "HOLD", "cagr": 17.14}, {"ticker": "ABBV", "name": "AbbVie", "sector": "Healthcare", "price": 224.94, "sub": {"health": 78, "valuation": 62, "sentiment": 76, "moat": 80}, "flag": "", "note": "Pharma with strong pipeline post-Humira; solid yield.", "trust": 74, "signal": "HOLD", "cagr": 21.78}, {"ticker": "COST", "name": "Costco", "sector": "Retail", "price": 961.83, "sub": {"health": 88, "valuation": 40, "sentiment": 82, "moat": 88}, "flag": "", "note": "Beloved membership model, but very expensive (~50x).", "trust": 75, "signal": "HOLD", "cagr": 22.26}, {"ticker": "UNH", "name": "UnitedHealth", "sector": "Healthcare", "price": 396.52, "sub": {"health": 78, "valuation": 70, "sentiment": 65, "moat": 80}, "flag": "", "note": "Health-insurance giant, cheaper after a rough stretch; still recovering.", "trust": 73, "signal": "HOLD", "cagr": -3.22}, {"ticker": "XOM", "name": "ExxonMobil", "sector": "Energy", "price": 150.08, "sub": {"health": 82, "valuation": 78, "sentiment": 74, "moat": 75}, "flag": "", "note": "Good value & cash flow, but commodity-cyclical.", "trust": 78, "signal": "HOLD", "cagr": 25.65}, {"ticker": "NVDA", "name": "Nvidia", "sector": "Semis", "price": 216.34, "sub": {"health": 90, "valuation": 45, "sentiment": 90, "moat": 88}, "flag": "chip selloff / rich", "note": "Superb business but expensive and in a chip rotation — too volatile for fresh money.", "trust": 78, "signal": "AVOID", "cagr": 67.49}, {"ticker": "LLY", "name": "Eli Lilly", "sector": "Healthcare", "price": 1135, "sub": {"health": 80, "valuation": 35, "sentiment": 88, "moat": 88}, "flag": "priced for perfection", "note": "Best-in-class GLP-1 growth, but valuation is extreme — high fall risk.", "trust": 72, "signal": "AVOID", "cagr": 41.17}, {"ticker": "ORCL", "name": "Oracle", "sector": "Tech", "price": 236.34, "sub": {"health": 72, "valuation": 45, "sentiment": 80, "moat": 78}, "flag": "AI run-up / leveraged", "note": "Big AI-cloud rally and more debt-heavy — richer and more volatile.", "trust": 68, "signal": "AVOID", "cagr": 18.7}, {"ticker": "WMT", "name": "Walmart", "sector": "Retail", "price": 117.9, "sub": {"health": 84, "valuation": 45, "sentiment": 65, "moat": 82}, "flag": "", "note": "Steady, but forward P/E ~45 is too rich — avoid here.", "trust": 69, "signal": "AVOID", "cagr": 22.51}, {"ticker": "TSLA", "name": "Tesla", "sector": "Auto/Tech", "price": 423.74, "sub": {"health": 70, "valuation": 30, "sentiment": 60, "moat": 70}, "flag": "~48% overvalued / volatile", "note": "High volatility and ~48% overvalued on models — exactly what the rules avoid.", "trust": 58, "signal": "AVOID", "cagr": 17.19}, {"ticker": "LMT", "name": "Lockheed Martin", "sector": "Defense", "price": 524, "sub": {"health": 82, "valuation": 70, "sentiment": 70, "moat": 88}, "flag": "", "note": "F-35 + missiles, surging backlog. Down ~13–26% since the Iran war despite tensions — proof the ‘obvious' war trade isn't automatic.", "trust": 77, "signal": "HOLD", "cagr": 4.0}, {"ticker": "RTX", "name": "RTX (Raytheon)", "sector": "Defense", "price": 179.41, "sub": {"health": 80, "valuation": 66, "sentiment": 72, "moat": 85}, "flag": "", "note": "$251B order book; missiles & air defense. Geopolitically volatile — bounced 4% on a war-headline day.", "trust": 76, "signal": "HOLD", "cagr": 18.02}, {"ticker": "NOC", "name": "Northrop Grumman", "sector": "Defense", "price": 545.17, "sub": {"health": 82, "valuation": 68, "sentiment": 70, "moat": 86}, "flag": "", "note": "Record $96B backlog, stealth & space. Solid but event-driven and choppy right now.", "trust": 76, "signal": "HOLD", "cagr": 14.46}, {"ticker": "TSM", "name": "Taiwan Semiconductor", "sector": "Semis", "price": 430.38, "sub": {"health": 88, "valuation": 60, "sentiment": 85, "moat": 92}, "flag": "Taiwan/China geopolitics", "note": "World's #1 chipmaker — superb business, but sits in the Taiwan–China crosshairs, which adds real volatility.", "cagr": 30.5}, {"ticker": "AVGO", "name": "Broadcom", "sector": "Semis", "price": 387.0, "sub": {"health": 85, "valuation": 45, "sentiment": 80, "moat": 88}, "flag": "earnings selloff / volatile", "note": "AI-chip & software giant that just dropped sharply on earnings — high quality but pricey and jumpy.", "cagr": 59.23}, {"ticker": "AMD", "name": "Advanced Micro Devices", "sector": "Semis", "price": 466.38, "sub": {"health": 78, "valuation": 45, "sentiment": 82, "moat": 80}, "flag": "volatile chip", "note": "Nvidia's main challenger; big growth but a wild ride — a classic high-volatility name.", "cagr": 43.0}, {"ticker": "NFLX", "name": "Netflix", "sector": "Tech/Media", "price": 81.81, "sub": {"health": 80, "valuation": 55, "sentiment": 80, "moat": 82}, "flag": "", "note": "Streaming leader, now solidly profitable; the steadiest of the ‘spicy' names here.", "cagr": 12.0}, {"ticker": "PLTR", "name": "Palantir", "sector": "Tech", "price": 133.89, "sub": {"health": 70, "valuation": 20, "sentiment": 70, "moat": 75}, "flag": "very expensive / hype", "note": "Hot AI-data stock with explosive past gains, but priced for perfection — the math screams caution.", "cagr": 46.38}],
+ model:{
+  inceptionDate:"2026-06-05",baseBalance:10000,cash:1000,
+  holdings:[{"ticker":"MSFT","entryPrice":413,"shares":2.4964},{"ticker":"GOOGL","entryPrice":370.53,"shares":2.7498},{"ticker":"AAPL","entryPrice":311.52,"shares":3.2317},{"ticker":"V","entryPrice":320.18,"shares":3.1064},{"ticker":"BRK.B","entryPrice":476.43,"shares":2.1385},{"ticker":"MA","entryPrice":481.76,"shares":2.0645},{"ticker":"JPM","entryPrice":310.87,"shares":3.1604},{"ticker":"JNJ","entryPrice":229.5,"shares":4.281},{"ticker":"META","entryPrice":627.57,"shares":1.5462}],
+  history:[{date:"2026-06-05",value:10000.00,spx:7584.31}]
+ },
+ macro:{"events": [{"icon": "🛢️", "title": "Iran war & Strait of Hormuz crisis", "status": "Active — shipping ~5% of normal", "text": "A US/Israel–Iran war that began 28 Feb 2026 led Iran to close the Strait of Hormuz, the channel for much of the world's oil. Tanker traffic has collapsed and Brent crude sits near $97 (about $32 higher than a year ago). On-off reopening hopes keep whipsawing prices.", "impact": [{"dir": "up", "who": "Energy: XOM, CVX (higher oil prices)"}, {"dir": "down", "who": "Airlines, retailers, the broad market (higher fuel + risk-off)"}], "url": "https://en.wikipedia.org/wiki/2026_Strait_of_Hormuz_crisis"}, {"icon": "🛡️", "title": "Defense spending surges — yet the stocks pulled back", "status": "$1T+ 2026 budget · record backlogs", "text": "Defense budgets are soaring ($1 trillion in 2026) and contractors hold record order books (RTX $251B, Northrop $96B). Yet defense shares have actually FALLEN 13–26% since the conflict began — a textbook lesson that markets often price the ‘obvious' news in before you can act on it.", "impact": [{"dir": "up", "who": "Long-term tailwind: LMT, RTX, NOC"}, {"dir": "down", "who": "Short term they've slid as the easy catalysts faded"}], "url": "https://www.bloomberg.com/news/articles/2026-06-03/defense-stocks-losing-steam-as-catalysts-fade-bernstein-says"}, {"icon": "🏦", "title": "Fed rate path vs. sticky inflation", "status": "Inflation 2.9% — still above the 2% target", "text": "Wobbly jobs data and the oil shock have traders betting the Fed resumes cutting rates — but inflation is stuck at 2.9% (a 5th year above target), keeping the Fed cautious. Today's May jobs report (≈85k expected) is the next clue.", "impact": [{"dir": "up", "who": "If cuts come: tech & growth (MSFT, NVDA, GOOGL), housing (HD)"}, {"dir": "down", "who": "If inflation stays hot: pricey growth names wobble"}], "url": "https://www.thestreet.com/fed/traders-revamp-federal-reserve-interest-rate-cut-bets-as-jobs-dip-oil-rises-as-iran-war-surges"}], "playbook": [{"icon": "🛢️", "scenario": "Oil shock / Hormuz disruption", "win": "Energy — XOM, CVX, oil & gas", "lose": "Airlines, shipping, retailers, consumers (fuel costs bite)"}, {"icon": "⚔️", "scenario": "War escalates or a new conflict starts", "win": "Defense makers — LMT, RTX, NOC", "lose": "Travel & risky assets — but defense often spikes then fades"}, {"icon": "📉", "scenario": "Fed cuts interest rates", "win": "Tech & growth — MSFT, NVDA, GOOGL, META; housing — HD", "lose": "Banks' lending margins can get squeezed"}, {"icon": "🔥", "scenario": "Inflation stays high / rates rise", "win": "Banks — JPM, V, MA; energy; cheaper ‘value' stocks", "lose": "Expensive, high-P/E growth stocks"}, {"icon": "🐻", "scenario": "Recession fears rise", "win": "Staples & defensives — PG, KO, PEP, WMT, JNJ", "lose": "Cyclicals, luxury, travel, semiconductors"}, {"icon": "🐂", "scenario": "Strong economy / soft landing", "win": "Banks — JPM; retail — HD, COST; industrials", "lose": "Bond-like defensive stocks lag the rally"}], "note": "These are historical tendencies, not guarantees — the same news can play out differently depending on what the market already expects."},
+ tips:[
+  {ic:"🧱",b:"Spread your money out",d:"Owning many solid companies instead of one means a single bad surprise can't sink you. The model never puts more than ~13% in any one stock."},
+  {ic:"⏳",b:"Think in years, not days",d:"Daily moves are mostly noise. Historically the market rises over long periods even though it dips often along the way."},
+  {ic:"💧",b:"Only invest spare money",d:"Never use cash you'll need soon. Prices can fall for a while, and you don't want to be forced to sell at the bottom."},
+  {ic:"🚫",b:"Avoid the hype names",d:"The most talked-about, fastest-rising stocks are often the most volatile. ‘Trustworthy and a bit boring' usually beats ‘exciting' over time."},
+  {ic:"📆",b:"Drip money in steadily",d:"Investing a little on a regular schedule (‘dollar-cost averaging') beats trying to time the perfect moment, which almost nobody does well."},
+  {ic:"😌",b:"Don't panic-sell",d:"When headlines scream and prices drop, that's usually the worst time to sell. Selling locks in the loss; patience has historically paid off."}
+ ],
+ glossary:[
+  ["Share / Stock","A small piece of ownership in a company. Own a share of Apple and you own a tiny slice of Apple."],
+  ["P/E ratio","Price ÷ yearly profit per share. Roughly how many years of profits you're paying for. High = expensive, low = cheaper."],
+  ["Volatility","How wildly a price swings. High volatility = big ups and downs = more stress and risk."],
+  ["Diversification","Not putting all your eggs in one basket — spreading money across many companies and sectors."],
+  ["Dividend","A cash payment some companies send shareholders regularly, like interest for owning the stock."],
+  ["Market cap","The company's total value = share price × number of shares. ‘Large-cap' means big, established firms."],
+  ["Moat","A lasting competitive edge (a strong brand, a network, scale) that keeps rivals from stealing the business."],
+  ["Bull / Bear market","Bull = prices generally rising and optimistic. Bear = prices falling and fearful."]
+ ],
+ sources:[
+  {n:"CNBC quotes",u:"https://www.cnbc.com/quotes/AAPL,AMZN,GOOGL,MSFT,META,NVDA,TSLA"},
+  {n:"TheStreet — Jun 5",u:"https://www.thestreet.com/stock-market-today/stock-market-today-dow-jones-sp-500-nasdaq-updates-june-05-2026"},
+  {n:"BNY — returns after all-time highs",u:"https://www.bny.com/investments/us/en/intermediary/articles/markets-and-economy/sp-500-returns-after-all-time-highs.html"}
+ ]
+};
+
+const W=DATA.weights;
+const fmt=(n,d=2)=>Number(n).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+const usd=n=>'$'+fmt(n,2);
+function composite(s){return Math.round(s.health*W.health+s.valuation*W.valuation+s.sentiment*W.sentiment+s.moat*W.moat);}
+DATA.stocks.forEach(s=>s.trust=composite(s.sub));
+function signalFor(s){if(s.flag||s.trust<70||s.sub.valuation<40)return'AVOID';if(s.trust>=80&&s.sub.valuation>=50)return'ACCUMULATE';return'HOLD';}
+DATA.stocks.forEach(s=>s.signal=signalFor(s));
+const bySym={};DATA.stocks.forEach(s=>bySym[s.ticker]=s);
+const sigClass=s=>s==='ACCUMULATE'?'sig-acc':s==='HOLD'?'sig-hold':'sig-avoid';
+const trustClass=t=>t>=80?'t-hi':t>=70?'t-mid':'t-lo';
+const barColor=v=>v>=80?'#0f9d58':v>=65?'#d98a00':'#d23b3b';
+
+// ---- market open/closed (US Eastern) ----
+function marketStatus(){
+ try{
+  const now=new Date();
+  const p=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',weekday:'short',hour:'2-digit',minute:'2-digit',hour12:false}).formatToParts(now);
+  const wd=p.find(x=>x.type==='weekday').value, hh=+p.find(x=>x.type==='hour').value, mm=+p.find(x=>x.type==='minute').value;
+  const mins=hh*60+mm, open=9*60+30, close=16*60;
+  const weekend=(wd==='Sat'||wd==='Sun');
+  return (!weekend && mins>=open && mins<close)?{open:true,label:'US market OPEN'}:{open:false,label:'US market closed'};
+ }catch(e){return {open:false,label:'US market'};}
+}
+function showBrief(){
+ const st=marketStatus();
+ document.getElementById('mktStatus').textContent=st.label;
+ document.getElementById('mktStatus').className='status '+(st.open?'st-open':'st-closed');
+ const b= st.open?DATA.briefings.open:DATA.briefings.open; // default to open briefing; close shown when set
+ const useClose = !st.open && DATA.briefings.close && !/Updates after the close/.test(DATA.briefings.close.title);
+ const br= useClose?DATA.briefings.close:DATA.briefings.open;
+ document.getElementById('briefWhen').textContent=br.when;
+ document.getElementById('briefTitle').textContent=br.title;
+ document.getElementById('briefText').textContent=br.text;
+ document.getElementById('todoText').textContent=br.todo;
+}
+
+// ---- KPIs & news ----
+function renderToday(){
+ document.getElementById('kpis').innerHTML=DATA.indices.map(k=>`<div class="kpi"><div class="lbl">${k.lbl}</div><div class="val">${k.val}</div><div class="chg ${k.dir}">${k.chg}</div></div>`).join('');
+ document.getElementById('macroToday').innerHTML=DATA.macro.events.map(e=>`<div style="padding:7px 2px;border-bottom:1px solid var(--line)"><b>${e.icon} ${e.title}</b><div class="nm">${e.status}</div></div>`).join('')+`<div class="legend">Tap the 🌍 World tab to see who each one helps and hurts.</div>`;
+ document.getElementById('newsCard').innerHTML=DATA.news.map(n=>{
+  const c=n.sent==='pos'?'up':n.sent==='neg'?'down':'';
+  const dot=n.sent==='pos'?'🟢':n.sent==='neg'?'🔴':'⚪';
+  return `<div style="padding:9px 2px;border-bottom:1px solid var(--line)"><a href="${n.url}" target="_blank" rel="noopener" style="text-decoration:none;color:var(--ink);font-weight:600">${dot} ${n.t}</a><div class="nm">${n.src}</div></div>`;
+ }).join('');
+}
+
+// ---- picks ----
+let filter='ALL';
+function renderPicks(){
+ const order={ACCUMULATE:0,HOLD:1,AVOID:2};
+ document.getElementById('filters').innerHTML=['ALL','ACCUMULATE','HOLD','AVOID'].map(f=>`<span class="chip ${f===filter?'on':''}" data-f="${f}">${f==='ALL'?'All 25':f.charAt(0)+f.slice(1).toLowerCase()}</span>`).join('');
+ const arr=DATA.stocks.filter(s=>filter==='ALL'||s.signal===filter).sort((a,b)=>order[a.signal]-order[b.signal]||b.trust-a.trust);
+ document.getElementById('pickList').innerHTML=arr.map(s=>{
+  const flag=s.flag?`<span class="flag">${s.flag}</span>`:'';
+  return `<div class="pickrow" data-tk="${s.ticker}">
+   <div><span class="tk">${s.ticker}</span>${beginnerSet.has(s.ticker)?' <span title="Beginner pick">⭐</span>':''}${flag}<div class="nm">${s.name} · ${s.sector}</div></div>
+   <div class="spacer"></div>
+   <div class="trustpill ${trustClass(s.trust)}">${s.trust}</div>
+   <div class="sig ${sigClass(s.signal)}">${s.signal}</div>
+  </div>
+  <div class="detail" id="pd-${s.ticker.replace('.','_')}">${calcBlock(s)}${outlookBlock(s)}<div class="note">${s.note}</div></div>`;
+ }).join('');
+ document.querySelectorAll('#filters .chip').forEach(c=>c.onclick=()=>{filter=c.dataset.f;renderPicks();});
+ document.querySelectorAll('#pickList .pickrow').forEach(r=>r.onclick=()=>{
+  const d=document.getElementById('pd-'+r.dataset.tk.replace('.','_'));d.classList.toggle('open');});
+}
+function calcBlock(s){
+ const parts=[['Financial Health',s.sub.health,0.30],['Valuation',s.sub.valuation,0.25],['Analyst Sentiment',s.sub.sentiment,0.25],['Moat & Governance',s.sub.moat,0.20]];
+ let rows=parts.map(([l,v,w])=>`<tr><td>${l}<div class="bar-track"><div class="bar-fill" style="width:${v}%;background:${barColor(v)}"></div></div></td><td class="n">${v} × ${w.toFixed(2)}</td><td class="n">${(v*w).toFixed(1)}</td></tr>`).join('');
+ return `<div class="calc"><table>${rows}<tr class="tot"><td>Trust Score</td><td class="n"></td><td class="n">${s.trust}</td></tr></table></div>`;
+}
+
+// ---- math tab ----
+function renderMath(){
+ const order={ACCUMULATE:0,HOLD:1,AVOID:2};
+ const arr=[...DATA.stocks].sort((a,b)=>b.trust-a.trust);
+ document.getElementById('mathList').innerHTML=arr.map(s=>`
+  <div class="pickrow" data-tk="${s.ticker}"><span class="tk">${s.ticker}</span><div class="nm" style="margin-left:6px">${s.name}</div><div class="spacer"></div><div class="trustpill ${trustClass(s.trust)}">${s.trust}</div><div class="sig ${sigClass(s.signal)}">${s.signal}</div></div>
+  <div class="detail" id="md-${s.ticker.replace('.','_')}">${calcBlock(s)}</div>`).join('');
+ document.querySelectorAll('#mathList .pickrow').forEach(r=>r.onclick=()=>{document.getElementById('md-'+r.dataset.tk.replace('.','_')).classList.toggle('open');});
+}
+
+// ---- portfolio ----
+const M=DATA.model;
+function modelValue(){let v=M.cash;M.holdings.forEach(h=>{const p=bySym[h.ticker]?bySym[h.ticker].price:h.entryPrice;v+=h.shares*p;});return v;}
+let userBal=M.baseBalance, chart;
+function renderPortfolio(){
+ const cur=modelValue(),pnl=cur-M.baseBalance,pct=pnl/M.baseBalance*100,scale=userBal/M.baseBalance;
+ document.getElementById('psummary').innerHTML=`
+  <div class="sbox"><div class="lbl">Paper value (your stake)</div><div class="val">${usd(cur*scale)}</div></div>
+  <div class="sbox"><div class="lbl">Total P&L</div><div class="val ${pnl>=0?'up':'down'}">${pnl>=0?'+':''}${usd(pnl*scale)} (${pnl>=0?'+':''}${fmt(pct)}%)</div></div>`;
+ document.getElementById('holdList').innerHTML=M.holdings.map(h=>{
+  const s=bySym[h.ticker],w=(h.shares*h.entryPrice)/M.baseBalance,cur2=s.price,gp=(cur2/h.entryPrice-1)*100;
+  return `<div class="holdrow"><div><span class="tk">${h.ticker}</span> <span class="nm">${s.name}</span><div class="nm">${fmt(w*100,1)}% · ${usd(w*userBal)}</div></div>
+   <div style="text-align:right"><div class="nm">entry ${usd(h.entryPrice)}</div><div>${usd(cur2)}</div></div>
+   <div class="${gp>=0?'up':'down'}" style="text-align:right;font-weight:700">${gp>=0?'+':''}${fmt(gp,1)}%</div></div>`;
+ }).join('')+`<div class="holdrow"><div><b>Cash buffer</b><div class="nm">10% kept safe</div></div><div></div><div style="text-align:right">${usd(M.cash*scale)}</div></div>`;
+ drawChart();
+}
+function drawChart(){
+ const h=M.history,base=h[0].value,sb=h[0].spx;
+ const labels=h.map(p=>p.date),port=h.map(p=>p.value/base*100),spx=h.map(p=>p.spx/sb*100);
+ const live=modelValue();
+ if(h.length===1||live!==base){labels.push('now');port.push(live/base*100);spx.push(spx[spx.length-1]);}
+ if(chart)chart.destroy();
+ chart=new Chart(document.getElementById('perfChart'),{type:'line',
+  data:{labels,datasets:[
+   {label:'Your model',data:port,borderColor:'#1f4dd8',backgroundColor:'rgba(31,77,216,.08)',fill:true,tension:.25,pointRadius:3},
+   {label:'S&P 500',data:spx,borderColor:'#9aa4b2',borderDash:[5,4],fill:false,tension:.25,pointRadius:0}]},
+  options:{plugins:{legend:{labels:{boxWidth:12,font:{size:11}}}},scales:{y:{title:{display:true,text:'start = 100'},grid:{color:'#eef1f5'}},x:{grid:{display:false}}}}});
+}
+
+// ---- learn ----
+function renderLearn(){
+ document.getElementById('tips').innerHTML=DATA.tips.map(t=>`<div class="tip"><div class="ic">${t.ic}</div><div><b>${t.b}</b><span style="font-size:13.5px;color:#2b3340">${t.d}</span></div></div>`).join('');
+ document.getElementById('gloss').innerHTML=DATA.glossary.map(([t,d])=>`<dt>${t}</dt><dd>${d}</dd>`).join('');
+ document.getElementById('sources').innerHTML='Sources: '+DATA.sources.map(s=>`<a href="${s.u}" target="_blank" rel="noopener">${s.n}</a>`).join(' · ');
+}
+
+function renderWorld(){
+ const m=DATA.macro;
+ document.getElementById('worldEvents').innerHTML=m.events.map(e=>`<div class="card"><div style="display:flex;gap:10px;align-items:flex-start"><div style="font-size:24px">${e.icon}</div><div><div style="font-weight:800;font-size:15px">${e.title}</div><div class="nm">${e.status}</div></div></div><p class="note">${e.text}</p>${e.impact.map(i=>`<div class="${i.dir==='up'?'up':'down'}" style="font-size:13px;font-weight:600;margin-top:4px">${i.dir==='up'?'▲':'▼'} ${i.who}</div>`).join('')}<div class="legend"><a href="${e.url}" target="_blank" rel="noopener">source ↗</a></div></div>`).join('');
+ document.getElementById('worldPlaybook').innerHTML=m.playbook.map(p=>`<div style="padding:10px 2px;border-bottom:1px solid var(--line)"><div style="font-weight:700;font-size:14px;margin-bottom:4px">${p.icon} ${p.scenario}</div><div class="up" style="font-size:12.5px"><b>Tends to help:</b> ${p.win}</div><div class="down" style="font-size:12.5px;margin-top:2px"><b>Tends to hurt:</b> ${p.lose}</div></div>`).join('');
+ document.getElementById('playNote').textContent=m.note;
+}
+let growChart;
+const gMoney=n=>'$'+Number(n).toLocaleString('en-US',{maximumFractionDigits:0});
+function drawGrowChart(amt,r){
+ const ctx=document.getElementById('growChart'); if(!ctx)return;
+ const yrs=[]; for(let y=0;y<=gYears;y++)yrs.push(y);
+ const mk=rate=>yrs.map(y=>amt*Math.pow(1+rate,y));
+ if(growChart)growChart.destroy();
+ growChart=new Chart(ctx,{type:'line',data:{labels:yrs.map(y=>'Yr '+y),datasets:[
+  {label:'Cautious 4%',data:mk(0.04),borderColor:'#9aa4b2',fill:false,tension:.2,pointRadius:0},
+  {label:'Market avg 8%',data:mk(0.08),borderColor:'#d98a00',borderDash:[5,4],fill:false,tension:.2,pointRadius:0},
+  {label:'Its past pace',data:mk(r),borderColor:'#1f4dd8',backgroundColor:'rgba(31,77,216,.07)',fill:true,tension:.2,pointRadius:0}
+ ]},options:{plugins:{legend:{labels:{boxWidth:12,font:{size:10}}}},scales:{y:{ticks:{callback:v=>'$'+v},grid:{color:'#eef1f5'}},x:{grid:{display:false}}}}});
+}
+let gYears=5;
+function renderGrow(){
+ const sel=document.getElementById('gSel');
+ if(!sel.dataset.init){
+  sel.innerHTML=DATA.stocks.slice().sort((a,b)=>a.ticker.localeCompare(b.ticker)).map(s=>`<option value="${s.ticker}">${s.ticker} — ${s.name}</option>`).join('');
+  sel.value='TSLA'; sel.dataset.init='1'; sel.onchange=renderGrow;
+  document.getElementById('gAmt').addEventListener('input',renderGrow);
+ }
+ document.getElementById('gYears').innerHTML=[1,3,5,10].map(y=>`<span class="chip ${y===gYears?'on':''}" data-y="${y}">${y} yr${y>1?'s':''}</span>`).join('');
+ document.querySelectorAll('#gYears .chip').forEach(c=>c.onclick=()=>{gYears=+c.dataset.y;renderGrow();});
+ const s=bySym[sel.value]||DATA.stocks[0];
+ const amt=parseFloat(document.getElementById('gAmt').value)||100, r=s.cagr/100;
+ const lbl='font-size:11px;font-weight:800;letter-spacing:.5px;color:var(--accent);text-transform:uppercase';
+ const past=amt*Math.pow(1+r,5);
+ document.getElementById('gBack').innerHTML=`<div style="${lbl}">⏪ Looking back · 5 years</div>
+  <p style="margin:7px 0">If you had put <b>${gMoney(amt)}</b> into <b>${s.ticker}</b> five years ago, and it grew at its real average of <b>${s.cagr.toFixed(1)}%/yr</b>, today it would be worth about:</p>
+  <div style="font-size:26px;font-weight:800" class="${past>=amt?'up':'down'}">${gMoney(past)}</div>
+  <div class="calc"><table><tr><td>${gMoney(amt)} × (1 + ${r.toFixed(3)})<sup>5</sup></td><td class="n">= ${gMoney(past)}</td></tr></table></div>
+  <div class="legend">That's the <b>average</b> path — the real price swung up and down a lot along the way.</div>`;
+ const scen=[['🐢 Cautious (4%/yr)',0.04],['📊 Market average (8%/yr)',0.08],['📈 Its own past pace ('+s.cagr.toFixed(1)+'%/yr)',r]];
+ const extreme=Math.abs(s.cagr)>30;
+ document.getElementById('gFwd').innerHTML=`<div style="${lbl}">⏩ Looking forward · ${gYears} year${gYears>1?'s':''}</div>
+  <p style="margin:7px 0">If you invest <b>${gMoney(amt)}</b> today, three possible futures:</p>`+
+  scen.map(([l,rr])=>{const v=amt*Math.pow(1+rr,gYears);return `<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 2px;border-bottom:1px solid var(--line)"><div style="font-size:13.5px">${l}</div><div style="font-weight:800;font-size:16px" class="${v>=amt?'up':'down'}">${gMoney(v)}</div></div>`;}).join('')+
+  `<div class="calc" style="margin-top:8px"><table><tr><td>How it's worked out: amount × (1 + yearly rate)<sup>number of years</sup></td></tr></table></div>`+
+  (extreme?`<div class="warn" style="margin-top:8px">⚠️ ${s.ticker}'s past pace of ~${s.cagr.toFixed(0)}%/yr is extreme and almost never lasts. Treat that bottom number as fantasy, not a forecast.</div>`:'')+
+  `<canvas id="growChart" height="190" style="margin-top:10px"></canvas>`;
+ drawGrowChart(amt,r);
+ const rows=DATA.stocks.map(x=>({x,v:100*Math.pow(1+x.cagr/100,gYears)})).sort((a,b)=>b.v-a.v);
+ document.getElementById('gCompare').innerHTML=`<div class="legend" style="margin:0 0 9px">$100 today, grown for <b>${gYears} year${gYears>1?'s':''}</b> at each stock's own past average. <span style="background:var(--greenbg);padding:1px 6px;border-radius:6px">Green</span> = the model trusts it. Biggest number isn't always best — check the trust score.</div>`+
+  rows.map(({x,v})=>`<div class="holdrow" style="${x.signal==='ACCUMULATE'?'background:var(--greenbg);':x.signal==='AVOID'?'background:var(--redbg);':''}border-radius:8px;padding:9px 6px"><div><span class="tk">${x.ticker}</span> <span class="nm">${x.cagr.toFixed(1)}%/yr · trust ${x.trust} · ${x.signal}</span></div><div></div><div style="text-align:right;font-weight:800" class="${v>=100?'up':'down'}">${gMoney(v)}</div></div>`).join('');
+}
+const MACRO_TILT={Energy:3,Defense:1,Semis:-1,Financials:1,Staples:1,Diversified:1,Healthcare:0,Retail:0,Consumer:0,Tech:0,"Tech/Retail":0,"Tech/Media":0,"Auto/Tech":-1};
+function outlook(s){
+ let exp=8; const reasons=[];
+ exp+=(s.sub.valuation-60)/4;
+ if(s.sub.valuation>=70)reasons.push('fairly priced (+)'); else if(s.sub.valuation<=45)reasons.push('looks expensive (−)');
+ exp+=(s.sub.sentiment-75)/5;
+ if(s.sub.sentiment>=82)reasons.push('analysts upbeat (+)'); else if(s.sub.sentiment<=68)reasons.push('analysts cautious (−)');
+ exp+=Math.max(-4,Math.min(6,(s.cagr-12)/6));
+ const mt=MACRO_TILT[s.sector]||0; exp+=mt;
+ if(mt>0)reasons.push('macro tailwind for '+s.sector+' (+)'); else if(mt<0)reasons.push('macro headwind for '+s.sector+' (−)');
+ if(s.flag){exp-=4; reasons.push('carries a risk flag (−)');}
+ exp=Math.max(-12,Math.min(25,exp));
+ const spread=s.flag?15:(Math.abs(s.cagr)>30?16:9);
+ const label=exp>=12?'Bullish':exp>=4?'Neutral':'Cautious';
+ return {exp:Math.round(exp),lo:Math.round(exp-spread),hi:Math.round(exp+spread),label,reasons:reasons.slice(0,3)};
+}
+function outlookBlock(s){
+ const o=outlook(s);
+ const col=o.label==='Bullish'?'var(--green)':o.label==='Cautious'?'var(--red)':'var(--amber)';
+ return `<div class="calc" style="margin-top:8px"><div style="font-weight:800;font-size:11.5px;letter-spacing:.4px;text-transform:uppercase;color:${col}">🔮 12-month outlook · ${o.label}</div>
+  <div style="margin-top:4px;font-size:13px">Model estimate: about <b>${o.exp>=0?'+':''}${o.exp}%</b> over the next year (rough range ${o.lo}% to ${o.hi}%).</div>
+  <div class="legend">Why: ${o.reasons.join(' · ')||'balanced signals'}. <b>An estimate from the math + current news — not a promise.</b> Real results will differ.</div></div>`;
+}
+function marketOutlook(){const a=DATA.stocks.filter(s=>s.signal!=='AVOID');const avg=a.reduce((x,s)=>x+outlook(s).exp,0)/a.length;return {avg:Math.round(avg),label:avg>=12?'Bullish':avg>=4?'Neutral':'Cautious'};}
+const beginnerTop=DATA.stocks.filter(s=>s.signal==='ACCUMULATE').map(s=>({s,sc:s.trust*0.7+Math.min(s.cagr,25)*1.1})).sort((a,b)=>b.sc-a.sc).slice(0,5).map(o=>o.s);
+const beginnerSet=new Set(beginnerTop.map(s=>s.ticker));
+function renderEasy(){
+ const mo=marketOutlook();
+ const moc=mo.label==='Bullish'?'var(--green)':mo.label==='Cautious'?'var(--red)':'var(--amber)';
+ const el=document.getElementById('mktOutlook');
+ if(el)el.innerHTML=`<span style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.4px">🔮 12-month market outlook</span><div style="font-weight:800;font-size:16px;color:${moc}">${mo.label} · about ${mo.avg>=0?'+':''}${mo.avg}%/yr</div><div class="legend">A blended estimate across the trustworthy names — an educated guess, not a guarantee.</div>`;
+ const ep=document.getElementById('easyPlan');
+ if(ep)ep.innerHTML=`<p style="margin:7px 0">New and not sure where to start? <b>Spread your money evenly across these ${beginnerTop.length}</b> — the most trustworthy names that also grew well:</p>
+  <div style="font-weight:800;font-size:16px;margin:6px 0">${beginnerTop.map(s=>s.ticker).join('  ·  ')}</div>
+  <ol style="margin:8px 0 0;padding-left:18px;font-size:13.5px;line-height:1.6">
+   <li>Only use money you won't need for <b>5+ years</b>.</li>
+   <li>Split it <b>evenly</b> across those names (the Portfolio tab does this for you).</li>
+   <li>Buy a little on a <b>regular schedule</b> — don't try to time it.</li>
+   <li>Then <b>leave it alone</b> and don't panic on dips.</li>
+  </ol>
+  <div class="legend">Educational starting point, not advice. Boring + diversified + patient is how beginners actually do well.</div>`;
+}
+// ---- nav ----
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{
+ document.querySelectorAll('#tabs button').forEach(x=>x.classList.remove('on'));
+ document.querySelectorAll('section').forEach(x=>x.classList.remove('on'));
+ b.classList.add('on');document.getElementById(b.dataset.s).classList.add('on');
+ window.scrollTo(0,0);
+ if(b.dataset.s==='portfolio')renderPortfolio();
+ if(b.dataset.s==='grow')renderGrow();
+});
+
+// ---- controls ----
+document.getElementById('apply').onclick=()=>{const v=parseFloat(document.getElementById('bal').value);if(v>0){userBal=v;renderPortfolio();}};
+document.getElementById('bal').addEventListener('keydown',e=>{if(e.key==='Enter')document.getElementById('apply').click();});
+const noteEl=document.getElementById('note');
+document.getElementById('refreshBtn').onclick=async()=>{
+ noteEl.textContent='Requesting fresh prices & news…';
+ try{if(window.cowork&&window.cowork.runScheduledTask){await window.cowork.runScheduledTask('market-intel-refresh');noteEl.textContent='✓ Refresh requested — new data appears in ~1–2 min, then hit the view\'s Reload button.';}
+  else{noteEl.textContent='Showing the latest saved snapshot. (Live refresh works inside the Claude app.)';}}catch(e){noteEl.textContent='Showing the latest saved snapshot.';}
+};
+document.getElementById('shareBtn').onclick=async()=>{
+ const txt='Check out Market Compass — a beginner-friendly stock tracker that scores how trustworthy each stock is and tells you what to do. '+DATA.stocks.filter(s=>s.signal==='ACCUMULATE').length+' green picks today.';
+ try{if(navigator.share){await navigator.share({title:'Market Compass',text:txt});}else{await navigator.clipboard.writeText(txt);noteEl.textContent='✓ Copied a message to share. To send the app itself, forward this file to your friend.';}}
+ catch(e){noteEl.textContent='To share: forward this single file to your friend — it works on its own.';}
+};
+
+// ---- init ----
+showBrief();renderToday();renderPicks();renderMath();renderLearn();renderWorld();renderGrow();renderPortfolio();renderEasy();
+setInterval(showBrief,60000);
+</script>
+</body>
+</html>
